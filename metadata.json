@@ -1,0 +1,7 @@
+{
+  "name": "Vinicios Edição 1.0",
+  "description": "Um editor de imagem moderno e responsivo que utiliza IA generativa para pincel e borracha. Renderização acelerada por GPU e temas claro e escuro.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
