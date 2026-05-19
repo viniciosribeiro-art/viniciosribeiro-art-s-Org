@@ -1,20 +1,32 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Nautica SaaS Premium (Starter)
 
-# Run and deploy your AI Studio app
+Base arquitetural para um sistema completo de reservas de passeios de lancha (SaaS multiempresa), com foco em escalabilidade, segurança e UX premium.
 
-This contains everything you need to run your app locally.
+## O que já foi estruturado
+- Arquitetura modular e roadmap em `docs/ARCHITECTURE.md`
+- Modelagem inicial Prisma com multi-tenant em `prisma/schema.prisma`
+- API starter (Express + TypeScript) com healthcheck em `apps/api/src/server.ts`
+- Infra local com PostgreSQL + Redis + API em `docker-compose.yml`
+- Mapa de rotas alvo do frontend em `apps/web/ROUTES.md`
 
-View your app in AI Studio: https://ai.studio/apps/drive/1Jbkjdtm-XWk_ZXJxyEqPkSgJMJl-zJFV
+## Como rodar
+```bash
+npm install
+npm run dev
+```
 
-## Run Locally
+### Rodar stack backend local
+```bash
+docker compose up
+```
 
-**Prerequisites:**  Node.js
+API health:
+- `GET http://localhost:4000/health`
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Próximos passos de implementação
+1. Migrar frontend para Next.js App Router e i18n (pt-BR/en/es).
+2. Implementar autenticação JWT + refresh token + RBAC.
+3. Implementar CRUD de passeios e motor de reservas com bloqueio de vagas.
+4. Integrar pagamentos (Stripe, Mercado Pago, Pix).
+5. Implementar painel admin e painel cliente.
+6. Integrar assistente IA com contexto persistente.
