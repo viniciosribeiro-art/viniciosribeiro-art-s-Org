@@ -1,0 +1,31 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: nautica
+      POSTGRES_PASSWORD: nautica
+      POSTGRES_DB: nautica
+    ports: ["5432:5432"]
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  api:
+    image: node:22
+    working_dir: /app
+    command: sh -c "npm i && npx tsx apps/api/src/server.ts"
+    volumes:
+      - ./:/app
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://nautica:nautica@postgres:5432/nautica
+      REDIS_URL: redis://redis:6379
+    depends_on: [postgres, redis]
+    ports: ["4000:4000"]
+
+volumes:
+  pg_data:

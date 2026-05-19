@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+  tours     Tour[]
+  bookings  Booking[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  name         String
+  email        String
+  passwordHash String
+  role         Role     @default(CLIENT)
+  createdAt    DateTime @default(now())
+  bookings     Booking[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId, role])
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  OPERATOR
+  CLIENT
+}
+
+model Tour {
+  id               String   @id @default(cuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id])
+  name             String
+  slug             String
+  shortDescription String
+  fullDescription  String
+  basePriceAdult   Decimal  @db.Decimal(10,2)
+  basePriceChild   Decimal? @db.Decimal(10,2)
+  durationMinutes  Int
+  maxCapacity      Int
+  minCapacity      Int
+  isFeatured       Boolean  @default(false)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  bookings         Booking[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, isActive, isFeatured])
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  tenantId       String
+  tenant         Tenant        @relation(fields: [tenantId], references: [id])
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  tourId         String
+  tour           Tour          @relation(fields: [tourId], references: [id])
+  status         BookingStatus @default(PENDING)
+  startAt        DateTime
+  passengers     Int
+  totalAmount    Decimal       @db.Decimal(10,2)
+  currency       String        @default("BRL")
+  holdExpiresAt  DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([tenantId, status, startAt])
+  @@index([tourId, startAt])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  REFUNDED
+}
